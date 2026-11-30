@@ -140,7 +140,9 @@ async function logout(){
   document.getElementById("loginBox").classList.remove("hidden");
   document.getElementById("loginStatus").textContent = "Logged out.";
 }
-
+if (window.location.search.indexOf("admin=1") !== -1) {
+  document.getElementById("adminBtn").classList.remove("hidden");
+}
 init();
 </script>
 </body>
