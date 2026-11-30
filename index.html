@@ -29,9 +29,9 @@ section{padding:70px 0}.sectionHead{text-align:center;max-width:650px;margin:0 a
 <div id="adminArea" class="hidden"><p class="status" id="adminStatus">Connected.</p><h3>Business details</h3><div class="adminGrid"><div><label>Business name</label><input class="field" id="editName"></div><div><label>WhatsApp number (country code + digits)</label><input class="field" id="editPhone"></div></div><label>Business address</label><input class="field" id="editAddress"><h3>Services and pricing</h3><div id="editServices"></div><button class="btn light" onclick="addService()">+ Add service</button><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn" onclick="saveAdmin()">Publish changes</button><button class="btn light" onclick="logout()">Logout</button></div></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-// STEP: Replace these two placeholders with your Supabase Project URL and anon/public key.
-const SUPABASE_URL = "https://nydgclqkexonhvqerqwr.supabase.co";
+const SUPABASE_URL = "https://nydgciqkexonhvqerqwr.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_D8GEn4IIbQ-Y-HyEVENFEg_uOqTnOXY";
+
 const DEFAULT = {name:"Mahakal Digital Solutions",phone:"917827494843",address:"B-44, Street No. 5, Bhajanpura, Delhi 110053",services:[
 {icon:"🖥️",name:"Computer & Laptop Services",desc:"Desktop/laptop troubleshooting, OS and software installation, upgrades and repair assistance.",price:"Enquiry based pricing"},
 {icon:"🌐",name:"Networking Solutions",desc:"LAN setup, Wi-Fi configuration, router/switch installation and network troubleshooting.",price:"Enquiry based pricing"},
@@ -39,21 +39,110 @@ const DEFAULT = {name:"Mahakal Digital Solutions",phone:"917827494843",address:"
 {icon:"🛡️",name:"AMC & IT Support",desc:"Preventive maintenance and ongoing IT support for offices and businesses.",price:"Enquiry based pricing"},
 {icon:"🗄️",name:"Server & Data Storage",desc:"Server setup support, NAS configuration, storage and backup assistance.",price:"Enquiry based pricing"},
 {icon:"🧰",name:"IT Hardware & Accessories",desc:"IT hardware, peripherals and equipment sourcing as per requirement.",price:"Enquiry based pricing"}]};
-let data=JSON.parse(JSON.stringify(DEFAULT)), supabase=null, loggedIn=false;
-const configured=()=>SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("PASTE_") && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes("PASTE_");
+
+let data = JSON.parse(JSON.stringify(DEFAULT)), sbClient = null, loggedIn = false;
+const configured = () => SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("PASTE_") && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes("PASTE_");
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function wa(){return "https://wa.me/"+data.phone.replace(/\D/g,"")+"?text="+encodeURIComponent("Hello Mahakal Digital Solutions, I want to enquire about your IT services.")}
-function render(){document.getElementById("brandName").textContent=data.name;document.getElementById("serviceCards").innerHTML=data.services.map(s=>`<article class="card"><div class="ico">${esc(s.icon)}</div><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p><div class="price">${esc(s.price)}</div></article>`).join("");document.querySelectorAll(".waLink").forEach(a=>a.href=wa());document.getElementById("year").textContent=new Date().getFullYear()}
-async function init(){render();if(configured()){supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);try{const {data:r,error}=await supabase.from("site_content").select("content").eq("id",1).single();if(!error&&r?.content){data=r.content;render()}}catch(e){console.warn(e)}}}
-function openAdmin(){document.getElementById("adminModal").classList.add("show")}
-function closeAdmin(){document.getElementById("adminModal").classList.remove("show")}
-async function login(){const st=document.getElementById("loginStatus");if(!configured()){st.textContent="Supabase is not configured yet. Follow SETUP-GUIDE.txt first.";return}const email=document.getElementById("adminEmail").value.trim(),password=document.getElementById("adminPass").value;st.textContent="Signing in…";const {error}=await supabase.auth.signInWithPassword({email,password});if(error){st.textContent=error.message;return}loggedIn=true;document.getElementById("loginBox").classList.add("hidden");document.getElementById("adminArea").classList.remove("hidden");fillAdmin()}
-function fillAdmin(){document.getElementById("editName").value=data.name;document.getElementById("editPhone").value=data.phone;document.getElementById("editAddress").value=data.address;document.getElementById("editServices").innerHTML=data.services.map((s,i)=>editor(s,i)).join("")}
-function editor(s,i){return `<div class="adminItem"><div style="display:flex;justify-content:space-between"><b>Service ${i+1}</b><button class="close" onclick="removeService(${i})">Remove</button></div><div class="adminGrid"><input class="field" id="si${i}" value="${esc(s.icon)}" placeholder="Icon"><input class="field" id="sn${i}" value="${esc(s.name)}" placeholder="Service name"></div><input class="field" id="sd${i}" value="${esc(s.desc)}" placeholder="Description"><input class="field" id="sp${i}" value="${esc(s.price)}" placeholder="Pricing label"></div>`}
-function collect(){return data.services.map((s,i)=>({icon:document.getElementById("si"+i)?.value??s.icon,name:document.getElementById("sn"+i)?.value??s.name,desc:document.getElementById("sd"+i)?.value??s.desc,price:document.getElementById("sp"+i)?.value??s.price}))}
-function addService(){data.services=collect();data.services.push({icon:"⭐",name:"New service",desc:"Add service details here.",price:"Enquiry based pricing"});fillAdmin()}
-function removeService(i){data.services=collect();data.services.splice(i,1);fillAdmin()}
-async function saveAdmin(){if(!loggedIn||!supabase){alert("Please login first.");return}data.services=collect();data.name=document.getElementById("editName").value.trim();data.phone=document.getElementById("editPhone").value.trim().replace(/\D/g,"");data.address=document.getElementById("editAddress").value.trim();const st=document.getElementById("adminStatus");st.textContent="Publishing…";const {error}=await supabase.from("site_content").update({content:data}).eq("id",1);if(error){st.textContent="Could not publish: "+error.message;return}render();st.textContent="Published successfully. Visitors will see the updated content after refreshing."}
-async function logout(){if(supabase)await supabase.auth.signOut();loggedIn=false;document.getElementById("adminArea").classList.add("hidden");document.getElementById("loginBox").classList.remove("hidden");document.getElementById("adminPass").value=""}
+
+function render(){
+  document.getElementById("brandName").textContent = data.name;
+  document.getElementById("serviceCards").innerHTML = data.services.map(s=>`<article class="card"><div class="ico">${esc(s.icon)}</div><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p><div class="price">${esc(s.price)}</div></article>`).join("");
+  document.querySelectorAll(".waLink").forEach(a=>a.href=wa());
+  document.getElementById("year").textContent = new Date().getFullYear();
+}
+
+async function init(){
+  render();
+  if(configured() && window.supabase){
+    sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    try{
+      const {data:r, error} = await sbClient.from("site_content").select("content").eq("id",1).single();
+      if(!error && r?.content){ data = r.content; render(); }
+    }catch(e){ console.warn(e); }
+  }
+}
+
+function openAdmin(){ document.getElementById("adminModal").classList.add("show"); }
+function closeAdmin(){ document.getElementById("adminModal").classList.remove("show"); }
+
+async function login(){
+  const st = document.getElementById("loginStatus");
+  if(!configured()){ st.textContent = "Supabase is not configured yet."; return; }
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPass").value;
+  st.textContent = "Signing in…";
+  const {error} = await sbClient.auth.signInWithPassword({email, password});
+  if(error){ st.textContent = error.message; return; }
+  loggedIn = true;
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("adminArea").classList.remove("hidden");
+  fillAdmin();
+}
+
+function fillAdmin(){
+  document.getElementById("editName").value = data.name;
+  document.getElementById("editPhone").value = data.phone;
+  document.getElementById("editAddress").value = data.address;
+  document.getElementById("editServices").innerHTML = data.services.map((s,i)=>`
+    <div class="adminItem">
+      <div class="adminGrid">
+        <div><label>Icon</label><input class="field s-icon" value="${esc(s.icon)}"></div>
+        <div><label>Service Name</label><input class="field s-name" value="${esc(s.name)}"></div>
+      </div>
+      <label>Description</label><input class="field s-desc" value="${esc(s.desc)}">
+      <div class="adminGrid">
+        <div><label>Price</label><input class="field s-price" value="${esc(s.price)}"></div>
+        <div style="display:flex;align-items:end;padding-bottom:13px"><button class="btn light" onclick="removeService(${i})">Remove</button></div>
+      </div>
+    </div>`).join("");
+}
+
+function addService(){
+  syncFromInputs();
+  data.services.push({icon:"⚙️", name:"New Service", desc:"Service description", price:"Enquiry based pricing"});
+  fillAdmin();
+}
+
+function removeService(i){
+  syncFromInputs();
+  data.services.splice(i, 1);
+  fillAdmin();
+}
+
+function syncFromInputs(){
+  data.name = document.getElementById("editName").value;
+  data.phone = document.getElementById("editPhone").value;
+  data.address = document.getElementById("editAddress").value;
+  const items = document.querySelectorAll("#editServices .adminItem");
+  data.services = Array.from(items).map(el=>({
+    icon: el.querySelector(".s-icon").value,
+    name: el.querySelector(".s-name").value,
+    desc: el.querySelector(".s-desc").value,
+    price: el.querySelector(".s-price").value
+  }));
+}
+
+async function saveAdmin(){
+  const st = document.getElementById("adminStatus");
+  st.textContent = "Publishing changes…";
+  syncFromInputs();
+  const {error} = await sbClient.from("site_content").upsert({id: 1, content: data});
+  if(error){ st.textContent = "Error: " + error.message; return; }
+  render();
+  st.textContent = "Changes published live!";
+}
+
+async function logout(){
+  await sbClient.auth.signOut();
+  loggedIn = false;
+  document.getElementById("adminArea").classList.add("hidden");
+  document.getElementById("loginBox").classList.remove("hidden");
+  document.getElementById("loginStatus").textContent = "Logged out.";
+}
+
 init();
-</script></body></html>
+</script>
+</body>
+</html>
+
