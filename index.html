@@ -39,7 +39,7 @@ const DEFAULT = {name:"Mahakal Digital Solutions",phone:"917827494843",address:"
 {icon:"🛡️",name:"AMC & IT Support",desc:"Preventive maintenance and ongoing IT support for offices and businesses.",price:"Enquiry based pricing"},
 {icon:"🗄️",name:"Server & Data Storage",desc:"Server setup support, NAS configuration, storage and backup assistance.",price:"Enquiry based pricing"},
 {icon:"🧰",name:"IT Hardware & Accessories",desc:"IT hardware, peripherals and equipment sourcing as per requirement.",price:"Enquiry based pricing"}]};
-let data=JSON.parse(JSON.stringify(DEFAULT)), supabase=null, loggedIn=false;
+let data=JSON.parse(JSON.stringify(DEFAULT)), sbClient=null, loggedIn=false;
 const configured=()=>SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("PASTE_") && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes("PASTE_");
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function wa(){return "https://wa.me/"+data.phone.replace(/\D/g,"")+"?text="+encodeURIComponent("Hello Mahakal Digital Solutions, I want to enquire about your IT services.")}
