@@ -55,5 +55,9 @@ function addService(){data.services=collect();data.services.push({icon:"⭐",nam
 function removeService(i){data.services=collect();data.services.splice(i,1);fillAdmin()}
 async function saveAdmin(){if(!loggedIn||!supabase){alert("Please login first.");return}data.services=collect();data.name=document.getElementById("editName").value.trim();data.phone=document.getElementById("editPhone").value.trim().replace(/\D/g,"");data.address=document.getElementById("editAddress").value.trim();const st=document.getElementById("adminStatus");st.textContent="Publishing…";const {error}=await supabase.from("site_content").update({content:data}).eq("id",1);if(error){st.textContent="Could not publish: "+error.message;return}render();st.textContent="Published successfully. Visitors will see the updated content after refreshing."}
 async function logout(){if(supabase)await supabase.auth.signOut();loggedIn=false;document.getElementById("adminArea").classList.add("hidden");document.getElementById("loginBox").classList.remove("hidden");document.getElementById("adminPass").value=""}
+if (window.location.search.indexOf("admin=1") !== -1) {document.getElementById("adminBtn").classList.remove("hidden");}
 init();
+</script>
+</body>
+</html>init();
 </script></body></html>
