@@ -2,7 +2,7 @@ const SHORTS = [
  {
    title: "Full Laptop Restoration & Repair",
    description: "Watch a complete broken laptop restored from the inside out—screen, cleaning, and hardware repair.",
-   file: "assets/laptop repr.mp4"
+   file: "assets/video1.mp4"
  },
  {
    title: "Quick IT Troubleshooting Tip",
