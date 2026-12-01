@@ -1,28 +1,29 @@
 const SHORTS = [
  {
-   title: "Tech Support & IT Solutions",
-   description: "Watch our quick guide and service update from Mahakal Digital Solutions.",
-   embed: "https://youtube.com/embed/V6opaKaLxgY",
-   url: "https://youtu.be/V6opaKaLxgY"
+   title: "Full Laptop Restoration & Repair",
+   description: "Watch a complete broken laptop restored from the inside out—screen, cleaning, and hardware repair.",
+   id: "V6opaKaLxgY"
  },
  {
    title: "Quick IT Troubleshooting Tip",
    description: "Helpful tech tips and quick computer fixes coming soon.",
-   embed: "",
-   url: ""
+   id: ""
  },
  {
    title: "Networking & Wi-Fi Tips",
    description: "Router setup, Wi-Fi range and office networking guides coming soon.",
-   embed: "",
-   url: ""
+   id: ""
  }
 ];
 
 document.addEventListener("DOMContentLoaded", () => {
  const grid = document.getElementById("videoGrid");
  if (!grid) return;
+ const yt = "https:" + "//youtu.be/";
+ const imgBase = ["https:", "", "img.youtube.com", "vi", ""].join("/");
  grid.innerHTML = SHORTS.map(v => {
-  return `<article class="videoCard">${v.embed ? `<iframe class="videoFrame" src="${v.embed}" title="${v.title}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="width:100%;border:0"></iframe>` : `<div class="videoFrame">▶<span>COMING SOON</span></div>`}<div class="videoInfo"><h3>${v.title}</h3><p>${v.description}</p>${v.url ? `<a href="${v.url}" target="_blank" rel="noopener">Watch on YouTube ↗</a>` : `<span class="muted">New video uploading soon</span>`}</div></article>`;
+  const link = v.id ? yt + v.id : "";
+  const thumb = v.id ? imgBase + v.id + "/hqdefault.jpg" : "";
+  return `<article class="videoCard">${v.id ? `<a href="${link}" target="_blank" rel="noopener" class="videoFrame" style="background:linear-gradient(to top,#0b1428e6,#00000022),url('${thumb}') center/cover no-repeat;text-decoration:none"><div style="background:#ff0000;width:64px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:22px;color:#fff;box-shadow:0 8px 25px #0008">▶</div></a>` : `<div class="videoFrame">▶<span>COMING SOON</span></div>`}<div class="videoInfo"><h3>${v.title}</h3><p>${v.description}</p>${v.id ? `<a href="${link}" target="_blank" rel="noopener">Watch Video ↗</a>` : `<span class="muted">New video uploading soon</span>`}</div></article>`;
  }).join("");
 });
