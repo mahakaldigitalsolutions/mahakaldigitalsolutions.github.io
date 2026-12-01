@@ -2,7 +2,7 @@
 // Shared site content. Keep the Supabase project URL and public anon key from the supplied website.
 const SUPABASE_URL = "https://nydgclqkexonhvqerqwr.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_D8GEn4IIbq-Y-HyEVENFEg_uOqTnOXY";
-const DEFAULT = {name:"Mahakal Digital Solutions",phone:"917827494843",address:"B-44, Street No. 5, Bhajanpura, Delhi 110053",services:[
+const DEFAULT = {name:"Mahakal Digital Solutions",phone:"91",address:"Delhi ",services:[
 {icon:"🖥️",name:"Computer & Laptop Services",desc:"Desktop/laptop troubleshooting, OS and software installation, upgrades and repair assistance.",price:"Enquiry based pricing"},
 {icon:"🌐",name:"Networking Solutions",desc:"LAN setup, Wi-Fi configuration, router/switch installation and network troubleshooting.",price:"Enquiry based pricing"},
 {icon:"📹",name:"CCTV & Surveillance",desc:"Camera, NVR/DVR installation, configuration, remote viewing and maintenance.",price:"Enquiry based pricing"},
